@@ -100,65 +100,9 @@ int checkBuiltIn(const char *command)
 }
 
 
-char **checkRedirection(const char *line)
-{
-
-    char **redirStrs = calloc(strlen(line) + 1, sizeof(char *));
-
-    int countRedir = 0;
-    bool insideSingleQuote = false;
-    bool insideDoubleQuote = false;
 
 
 
-    for (size_t i = 0; i < strlen(line); i++)
-    {
-        if(line[i] == '\'' && !insideDoubleQuote)
-        {
-            insideSingleQuote = !insideSingleQuote;
-        }
-        if(line[i] == '\"' && !insideSingleQuote)
-        {
-            insideDoubleQuote = !insideDoubleQuote;
-        }
-
-        if (line[i] == '>' && !insideDoubleQuote && !insideSingleQuote)
-        {
-            if (i + 1 < strlen(line) && line[i+1] == '>')
-            {
-                redirStrs[countRedir] = ">>";
-                countRedir++;
-                i++;
-            }
-            else
-            {
-                redirStrs[countRedir] = ">";
-                countRedir++;
-            }
-        }
-        else if (line[i] == '<' && !insideDoubleQuote && !insideSingleQuote)
-        {
-            if (i + 1 < strlen(line) && line[i+1] == '<')
-            {
-                redirStrs[countRedir] = "<<";
-                countRedir++;
-                i++;
-            }
-            else
-            {
-                redirStrs[countRedir] = "<";
-                countRedir++;
-            }
-        }
-    }
-
-    return redirStrs;
-}
-
-
-
-
-//need to implement later
 int checkGlob(char **args)
 {
     if(args == NULL){

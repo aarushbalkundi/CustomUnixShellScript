@@ -19,24 +19,19 @@ int main()
         {
             break;
         }
-        // printf("line read\n");
-        // printf("line = %s\n", line);
+
 
         // -----------------phase 2----------------------------------------------
-        char **redir = checkRedirection(line);
+        
+        bool redirFlag = checkRedirection(line);
 
-        // if (redir[0] != NULL)
-        // {
-        //     printf("redirection not implemented yet\n");
-        //     continue;
-        // }
-
-        int i = 0;
-        while (redir[i] != NULL)
+        if (redirFlag)
         {
-            printf("found %s\n", redir[i]);
-            i++;
+            //this means redirection is present
+            executeRedirections(line);
+            continue;
         }
+
 
 
         // -----------------phase 2----------------------------------------------
@@ -66,32 +61,18 @@ int main()
             }
         }
 
-        // printf("line:\n%s", line);
 
-        // int i = 0;
-        // while (args[i]!=NULL)
-        // {
-        //     printf("args = %s\n", args[i]);
-        //     i++;
-        // }
-
-        //int a = checkBuiltIn(args[0]);
-
-        // printf("builtin = %d\n", a);
-
-        //processing and execution of command to be done here
         if(!checkBuiltIn(args[0]))
         {
             executeExternal(args);
         }
+
         else
         {
-            // printf("inside internal execution\n");
             executeInternal(args[0], args);
         }
 
         free(line);
-        // free(args);
 
     }
 

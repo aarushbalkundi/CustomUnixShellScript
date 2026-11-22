@@ -7,10 +7,38 @@
 #include <sys/types.h>
 #include <sys/wait.h>
 #include <glob.h>
+#include <fcntl.h>
 
 #define CHAR_LIMIT 1024
 
 #define ARG_LIMIT 20
+
+//if a user needs to use more than 10 redirections in a single command, they need to seek god
+#define MAX_REDIRECTIONS 10 
+
+//checks if redirection is used within a command
+#define REDIR_FLAG 0
+
+//types of redirections 
+typedef enum {
+    IN,       // <  
+    OUT,      // >  
+    APPEND,   // >>
+    ERR       // 2> 
+} RedirType;
+
+//pair of redirType and filename
+typedef struct {
+    RedirType type;
+    char *filename;
+} Redirection;
+
+//array of pairs of redirType and filename
+typedef struct {
+    Redirection items[MAX_REDIRECTIONS];
+    int count;
+} RedirList;
+
 
 // input handling functions
 void printPrompt();
@@ -27,4 +55,5 @@ char **expandGlob(char **args);
 
 
 //phase 2
-char **checkRedirection(const char *line);
+bool checkRedirection(const char *line);
+void executeRedirections(const char *line);
