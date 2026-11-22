@@ -218,7 +218,7 @@ int applyRedirs(const RedirList *list)
             fd = open(name, O_WRONLY | O_CREAT | O_APPEND, 0644);
             target = STDOUT_FILENO;
         }
-        
+
         else if (list->items[k].type == ERR)
         {
             fd = open(name, O_WRONLY | O_CREAT | O_TRUNC, 0644);
@@ -252,47 +252,58 @@ void executeRedirections(const char *line)
 
     char *clean = parseRedirections(line, &list);
     if (clean == NULL)
-        return;                         /* error already printed, list already freed */
+    {
+        return;                         
+    }
 
     char **args = parseLine(clean);
     if (args == NULL || args[0] == NULL)
     {
-        fprintf(stderr, "Error: no command given\n");
+        fprintf(stderr, "No command given\n");
         free(args);
         free(clean);
         freeRedirs(&list);
         return;
     }
 
-    fflush(stdout);                     /* so buffered text isn't duplicated by fork */
+    fflush(stdout);          
 
     pid_t pid = fork();
     if (pid < 0)
     {
         perror("fork");
     }
+
     else if (pid == 0)
     {
-        /* child */
+        //child
         if (applyRedirs(&list) != 0)
-            _exit(1);                   /* don't run the command if a redirect failed */
+        {    
+            exit(1);
+        }
 
         if (!checkBuiltIn(args[0]))
+        {
             executeExternal(args);
-        else
-            executeInternal(args[0], args);
+        }
 
-        fflush(stdout);                 /* push out builtin output before exiting */
-        _exit(0);
+        else
+        {
+            executeInternal(args[0], args);
+        }
+
+        fflush(stdout);
+        exit(0);
     }
+
     else
     {
-        /* parent */
+        //parent
         int status;
         waitpid(pid, &status, 0);
     }
 
-    free(args);                         /* free exactly as you do in main for normal commands */
+    free(args);
     free(clean);
     freeRedirs(&list);
 }
