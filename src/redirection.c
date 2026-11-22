@@ -57,8 +57,8 @@ char *getFilename(const char *line, size_t *pos)
 }
 
 
-
-int readRedirs(RedirList *list, RedirType type, char *filename)
+// appends redirection type and file name to list
+int appendRedirs(RedirList *list, RedirType type, char *filename)
 {
     if (list->count >= MAX_REDIRECTIONS)
     {
@@ -112,7 +112,7 @@ bool checkRedirection(const char *line)
 }
 
 
-
+// parses through the entire line, checks for redirection and if found, adds filename and redirection type to list
 char *parseRedirections(const char *line, RedirList *list)
 {
     size_t len = strlen(line);
@@ -172,7 +172,7 @@ char *parseRedirections(const char *line, RedirList *list)
                 return NULL;
             }
 
-            if (readRedirs(list, type, name) != 0)
+            if (appendRedirs(list, type, name) != 0)
             {
                 free(clean);
                 freeRedirs(list);
@@ -193,7 +193,7 @@ char *parseRedirections(const char *line, RedirList *list)
 
 
 
-
+// checks which redirection operation is used and applies dup2() accordingly
 int applyRedirs(const RedirList *list)
 {
     for (int k = 0; k < list->count; k++)
@@ -245,7 +245,7 @@ int applyRedirs(const RedirList *list)
 
 
 
-
+// actual execution of the command with redirections happens here
 void executeRedirections(const char *line)
 {
     RedirList list = {0};
@@ -269,6 +269,7 @@ void executeRedirections(const char *line)
     fflush(stdout);          
 
     pid_t pid = fork();
+    
     if (pid < 0)
     {
         perror("fork");
