@@ -134,10 +134,45 @@ char *parseRedirections(const char *line, RedirList *list)
             insideDoubleQuote = !insideDoubleQuote;
         }
 
-        if ((line[i] == '>' || line[i] == '<') && !insideSingleQuote && !insideDoubleQuote)
+        if ((line[i] == '>' || line[i] == '<' || line[i] == '2') && !insideSingleQuote && !insideDoubleQuote)
         {
             
             RedirType type;
+            
+
+            //need to deal with this case individually for error redirection 
+            if (line[i] == '2')
+            {
+                if (i + 1 < len && line[i] == '2' && line[i+1] == '>')
+                {
+                    type = ERR;
+                    i += 2;
+                    char *name = getFilename(line, &i);
+                    if (name == NULL)
+                    {
+                        fprintf(stderr, "Syntax error: No filename provided\n");
+                        free(clean);
+                        freeRedirs(list);
+                        return NULL;
+                    }
+                    
+                    if (appendRedirs(list, type, name) != 0)
+                    {
+                        free(clean);
+                        freeRedirs(list);
+                        return NULL;
+                    }
+                    continue;
+                }
+                else
+                {
+                    clean[n] = line[i];
+                    n++;
+                    i++;
+                    continue;        
+                }
+    
+            }
 
             if (line[i] == '<')
             {
@@ -145,11 +180,6 @@ char *parseRedirections(const char *line, RedirList *list)
                 i++;
             }
 
-            else if (i + 1 < len && line[i] == '>' && line[i-1] == '2')
-            {
-                type = ERR;
-                i += 2;
-            }
 
             else if (i + 1 < len && line[i+1] == '>')
             {

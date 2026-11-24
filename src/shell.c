@@ -2,14 +2,16 @@
 #include "../include/shell.h"
 #include <glob.h>
 
+
+//made this print current working directory instead of just myshell-->
 void printPrompt()
 {
-    // char cwd[1024];
-    // getcwd(cwd, sizeof(cwd));
-    // printf("%s", cwd);
-    // // return 1 /* continue running
-    // printf("-->");
-    printf("myshell--> ");
+    char cwd[1024];
+    getcwd(cwd, sizeof(cwd));
+    printf("%s", cwd);
+    // return 1 /* continue running
+    printf("-->");
+    // printf("myshell--> ");
     fflush(stdout);
 }
 
