@@ -89,9 +89,9 @@ char **parseLine(char *line)
 
 int checkBuiltIn(const char *command)
 {
-    const char *builtins[] = {"exit", "cd", "pwd", NULL};
+    const char *builtins[] = {"exit", "cd", "pwd", "history", NULL};
 
-    for (int i = 0; i<3; i++)
+    for (int i = 0; i<4; i++)
     {
         if (strcmp(builtins[i], command) == 0)
         {
@@ -294,6 +294,7 @@ int executeInternal(char *command, char **args){
         printf("%s\n", cwd);
         return 1;
     }
+
     return 1;
 }
 

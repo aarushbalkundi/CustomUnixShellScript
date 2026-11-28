@@ -15,9 +15,8 @@
 
 //if a user needs to use more than 10 redirections in a single command, they need to seek god
 #define MAX_REDIRECTIONS 10 
+#define MAX_PIPES 50
 
-//checks if redirection is used within a command
-#define REDIR_FLAG 0
 
 //types of redirections 
 typedef enum {
@@ -39,13 +38,32 @@ typedef struct {
     int count;
 } RedirList;
 
+//types of pipes
+typedef enum {
+    PIPE_BASIC,    // | (pipe stdout to next command's stdin)
+    PIPE_AND,      // && (conditional execution - success)
+    PIPE_OR,       // || (conditional execution - failure)
+    PIPE_SEQ       // ; (sequential execution)
+} PipeOperator;
+//array of pipe operators and commands
+
+typedef struct {
+    PipeOperator type;
+    char *command;
+} Pipes;
+
+typedef struct{
+    Pipes items[MAX_PIPES];
+    int count;
+} PipeLine;
+
 
 // input handling functions
 void printPrompt();
 char *readLine();
 char **parseLine(char *line);
 
-
+//phase 1 internal, external execution and globbing 
 int checkBuiltIn(const char *command);
 void executeExternal(char **args);
 int executeInternal(char *command, char **args);
@@ -54,6 +72,9 @@ void freeArgs(char **args);
 char **expandGlob(char **args);
 
 
-//phase 2
+//phase 2 IO redirection
 bool checkRedirection(const char *line);
 void executeRedirections(const char *line);
+
+//phase 3 piping
+bool checkPiping(const char *line);
