@@ -9,7 +9,6 @@ void printPrompt()
     char cwd[1024];
     getcwd(cwd, sizeof(cwd));
     printf("%s", cwd);
-    // return 1 /* continue running
     printf("-->");
     // printf("myshell--> ");
     fflush(stdout);
@@ -33,58 +32,98 @@ char *readLine()
 
 
 
+
+
+
 char **parseLine(char *line)
 {
-
-    if(line == NULL){
-        return NULL;
-
-    }
-
-    char *lineCopy = malloc(strlen(line) + 1);
-
-    if(lineCopy == NULL){
+    if (line == NULL)
+    {
         return NULL;
     }
-    strcpy(lineCopy, line);
-
-    char *token = strtok(lineCopy, " ");
 
     char **args = malloc((ARG_LIMIT + 1) * sizeof(char *));
 
-    if(args == NULL){
-        free(lineCopy);
+    if (args == NULL)
+    {
         return NULL;
-    }
-
-
+    }    
 
     int numArgs = 0;
-    while (numArgs < ARG_LIMIT && token != NULL)
+    size_t i = 0;
+
+    while (line[i] != '\0' && numArgs < ARG_LIMIT)
     {
-        args[numArgs] = malloc(strlen(token)+1);
+        while (line[i] == ' ' || line[i] == '\t')
+        {
+            i++;
+        }
 
-        if (args[numArgs] == NULL){
+        if (line[i] == '\0')
+        {
+            break;
+        }
 
-            for (int i = 0; i < numArgs; i++){
-                free(args[i]);
-            }
-            free(args);
-            free(lineCopy);
+        char *token = malloc(strlen(line + i) + 1);
+        if (token == NULL)
+        {
+            args[numArgs] = NULL;
+            freeArgs(args);
             return NULL;
         }
-        strcpy(args[numArgs], token);
-        // printf("arg%d = %s\n", numArgs, args[numArgs]);
-        token = strtok(NULL, " ");
-        numArgs ++;
+
+        size_t n = 0;
+        char quote = 0;
+
+        while (line[i] != '\0')
+        {
+            char c = line[i];
+
+            if (quote == 0 && (c == ' ' || c == '\t'))
+            {
+                break;
+            }                                 // unquoted space ends the token
+
+            if (quote == 0 && (c == '\'' || c == '\"'))
+            {
+                quote = c;
+            }
+                
+            else if (quote != 0 && c == quote)
+            {
+                quote = 0;
+            }
+
+            else
+            {
+                if (quote != 0 && c == '*')
+                {
+                    c = '\x01';
+                }
+                else if (quote != 0 && c == '?') 
+                {
+                    c = '\x02';
+                }
+                else if (quote != 0 && c == '[')
+                {
+                    c = '\x03';
+                }
+
+                token[n] = c;
+                n++;
+            }
+            
+
+            i++;
+        }
+
+        token[n] = '\0';
+        args[numArgs++] = token;
     }
+
     args[numArgs] = NULL;
-
-    free(lineCopy);
-
     return args;
 }
-
 
 
 int checkBuiltIn(const char *command)
@@ -102,6 +141,29 @@ int checkBuiltIn(const char *command)
 }
 
 
+void unmaskGlob(char **args)
+{
+    for (int i = 0; args[i] != NULL; i++)
+    {
+        for (char *p = args[i]; *p != '\0'; p++)
+        {
+            if (*p == '\x01')
+            {
+                *p = '*';
+            }
+
+            else if (*p == '\x02') 
+            {
+                *p = '?';
+            }
+
+            else if (*p == '\x03')
+            {
+                *p = '[';
+            } 
+        }
+    }
+}
 
 
 
@@ -205,7 +267,7 @@ char **expandGlob(char **args)
 
 }
 
-void executeExternal(char **args)
+int executeExternal(char **args)
 {
 
     if (checkGlob(args) == 0)
@@ -214,12 +276,13 @@ void executeExternal(char **args)
         if (pid < 0)
         {
             perror("Failed to fork");
-            return;
+            return 1;
         }
 
         if (pid == 0)
         {
             //child process
+            unmaskGlob(args);
             execvp(args[0], args);
             perror("myshell");
             _exit(127);
@@ -230,10 +293,16 @@ void executeExternal(char **args)
         {
             //parent process
             int status;
+            int result = 1;
             if(waitpid(pid, &status, 0) == -1)
             {
                 perror("child did not return");
             }
+            else
+            {
+                result = decodeStatus(status);
+            }
+            return result;
         }
     }
     else
@@ -242,25 +311,33 @@ void executeExternal(char **args)
 
         if(resultArgs == NULL){
             printf("Failed to expand glob\n");
-            return;
+            return 1;
         }
         pid_t pid = fork();
         if (pid < 0){
             perror("Failed to fork");
             freeArgs(resultArgs);
-            return;
+            return 1;
         }
 
         if (pid == 0){
+            unmaskGlob(args); 
             execvp(resultArgs[0], resultArgs);
+            perror("myshell");
+            _exit(127); 
         }
-        else{
-            int status;
-            if(waitpid(pid, &status, 0) == -1){
-                perror("child did not return");
-            }
+        int status;
+        int result = 1;
+        if(waitpid(pid, &status, 0) == -1)
+        {
+            perror("child did not return");
+        }
+        else
+        {
+            result = decodeStatus(status);    
         }
         freeArgs(resultArgs);
+        return result;
 
     }
 }

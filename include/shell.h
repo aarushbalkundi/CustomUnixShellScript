@@ -65,7 +65,7 @@ char **parseLine(char *line);
 
 //phase 1 internal, external execution and globbing 
 int checkBuiltIn(const char *command);
-void executeExternal(char **args);
+int executeExternal(char **args);
 int executeInternal(char *command, char **args);
 int checkGlob(char **args);
 void freeArgs(char **args);
@@ -74,7 +74,9 @@ char **expandGlob(char **args);
 
 //phase 2 IO redirection
 bool checkRedirection(const char *line);
-void executeRedirections(const char *line);
+int executeRedirections(const char *line);
 
 //phase 3 piping
+int decodeStatus(int status);
 bool checkPiping(const char *line);
+void executePipe(const char *line);

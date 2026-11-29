@@ -24,7 +24,7 @@ int main()
         // bool pipeFlag = checkPiping(line);
         if (checkPiping(line))
         {
-            printf("piping present\n");
+            executePipe(line);
             continue;
         }
 

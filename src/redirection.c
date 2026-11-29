@@ -276,14 +276,14 @@ int applyRedirs(const RedirList *list)
 
 
 // actual execution of the command with redirections happens here
-void executeRedirections(const char *line)
+int executeRedirections(const char *line)
 {
     RedirList list = {0};
 
     char *clean = parseRedirections(line, &list);
     if (clean == NULL)
     {
-        return;                         
+        return 1;                       
     }
 
     char **args = parseLine(clean);
@@ -293,10 +293,12 @@ void executeRedirections(const char *line)
         free(args);
         free(clean);
         freeRedirs(&list);
-        return;
+        return 1;
     }
 
-    fflush(stdout);          
+    fflush(stdout);
+    
+    int result = 1;
 
     pid_t pid = fork();
     
@@ -309,32 +311,37 @@ void executeRedirections(const char *line)
     {
         //child
         if (applyRedirs(&list) != 0)
-        {    
-            exit(1);
+        {
+            _exit(1);
         }
 
+        int rc;
         if (!checkBuiltIn(args[0]))
         {
-            executeExternal(args);
+            rc = executeExternal(args);
         }
-
         else
         {
-            executeInternal(args[0], args);
+            rc = (executeInternal(args[0], args) == -1);
         }
 
         fflush(stdout);
-        exit(0);
+        _exit(rc);
     }
 
     else
     {
         //parent
         int status;
-        waitpid(pid, &status, 0);
+        if (waitpid(pid, &status, 0) != -1)
+        {
+            result = decodeStatus(status);
+        }
     }
 
     free(args);
     free(clean);
     freeRedirs(&list);
+    return result;
 }
+
