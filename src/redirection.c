@@ -1,5 +1,6 @@
 #include "../include/shell.h"
 #include <glob.h>
+#include <sys/stat.h>
 
 
 //reads file name which appears immediately after a redirection operator within the command
@@ -221,6 +222,30 @@ char *parseRedirections(const char *line, RedirList *list)
     return clean;
 }
 
+int createParentDirectories(const char *filepath){
+    char path[strlen(filepath) + 1];
+    strcpy(path, filepath);
+
+    for (int i = 1; path[i] != '\0'; i++)
+    {
+        if (path[i] == '/')
+        {
+            path[i] = '\0';
+
+            if (mkdir(path, 0755) == -1 && errno != EEXIST)
+            {
+                perror("mkdir");
+                return -1;
+            }
+
+            path[i] = '/';
+        }
+    }
+
+    return 0;
+}
+
+
 
 
 // checks which redirection operation is used and applies dup2() accordingly
@@ -230,6 +255,15 @@ int applyRedirs(const RedirList *list)
     {
         char *name = list->items[k].filename;
         int fd, target;
+
+        if (list->items[k].type != IN){
+        
+            if (createParentDirectories(name) != 0)
+            {
+                return -1;
+            }
+        }
+
 
         if (list->items[k].type == IN)
         {
