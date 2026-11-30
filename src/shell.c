@@ -14,9 +14,29 @@ void printPrompt()
     fflush(stdout);
 }
 
+// checks if the line has a quote that was opened but never closed
+bool hasOpenQuote(const char *line)
+{
+    char quote = 0;
+
+    for (size_t i = 0; line[i] != '\0'; i++)
+    {
+        if (quote == 0 && (line[i] == '\'' || line[i] == '\"'))
+        {
+            quote = line[i];
+        }
+        else if (quote != 0 && line[i] == quote)
+        {
+            quote = 0;
+        }
+    }
+    return quote != 0;
+}
+
 char *readLine()
 {
-    char *line = malloc(CHAR_LIMIT);
+    size_t size = CHAR_LIMIT;
+    char *line = malloc(size);
     if (line == NULL) {
         exit(1);
     }
@@ -26,14 +46,35 @@ char *readLine()
         return NULL;
     }
 
-    line[strcspn(line, "\n")] = '\0';   // remove the \n character at the end of the input
+    // if a quote is still open, keep reading lines until it closes (like bash does)
+    while (hasOpenQuote(line))
+    {
+        size_t len = strlen(line);
+        char *bigger = realloc(line, size + CHAR_LIMIT);
+        if (bigger == NULL)
+        {
+            break;
+        }
+        line = bigger;
+        size += CHAR_LIMIT;
+
+        printf("> ");
+        fflush(stdout);
+
+        if (fgets(line + len, CHAR_LIMIT, stdin) == NULL)
+        {
+            break;
+        }
+    }
+
+    // remove only the last \n, the ones inside quotes need to stay
+    size_t len = strlen(line);
+    if (len > 0 && line[len - 1] == '\n')
+    {
+        line[len - 1] = '\0';
+    }
     return line;
 }
-
-
-
-
-
 
 char **parseLine(char *line)
 {
@@ -284,7 +325,14 @@ int executeExternal(char **args)
             //child process
             unmaskGlob(args);
             execvp(args[0], args);
-            perror("myshell");
+            if (errno == ENOENT)
+            {
+                fprintf(stderr, "myshell: %s: command not found\n", args[0]);
+            }
+            else
+            {
+                perror("myshell");
+            }
             _exit(127);
 
 
@@ -323,7 +371,14 @@ int executeExternal(char **args)
         if (pid == 0){
             unmaskGlob(args); 
             execvp(resultArgs[0], resultArgs);
-            perror("myshell");
+            if (errno == ENOENT)
+            {
+                fprintf(stderr, "myshell: %s: command not found\n", resultArgs[0]);
+            }
+            else
+            {
+                perror("myshell");
+            }
             _exit(127); 
         }
         int status;

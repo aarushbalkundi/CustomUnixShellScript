@@ -8,6 +8,7 @@
 #include <sys/wait.h>
 #include <glob.h>
 #include <fcntl.h>
+#include <errno.h>
 
 #define CHAR_LIMIT 1024
 
