@@ -1,3 +1,20 @@
+## Manual Test Cases - Phase 2 and Phase 3
+##
+## Run tests from the project root directory.
+##
+## To run a specific test:
+##   bash run_manual.sh 2.18
+##   bash run_manual.sh 2.30
+##   bash run_manual.sh 3.5.2
+##
+## Test numbering:
+##   2.X   = Phase 2, Test X
+##   3.X.Y = Phase 3, Test X.Y
+##
+## Note: Phase 2 globbing tests 20-23 require running
+## from directories containing matching .c or .h files.
+
+
 
 # 2.1
 echo hello > t1.txt
