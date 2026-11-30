@@ -1,12 +1,16 @@
 #include "../include/shell.h"
 #include <glob.h>
 
+// redirection.c (phase 2)
+// handles <, >, >> and 2>
+
 
 //reads file name which appears immediately after a redirection operator within the command
 char *getFilename(const char *line, size_t *pos)
 {
     size_t i = *pos;
 
+    // skip spaces between the operator and the filename (> out.txt)
     while (line[i] == ' ' || line[i] == '\t')
         i++;
 
@@ -24,6 +28,8 @@ char *getFilename(const char *line, size_t *pos)
         char c = line[i];
 
         //end filename
+        // an unquoted space or another operator means the filename is done,
+        // which is how echo test>out.txt<in.txt still splits correctly
         if (quote == 0 && (c == ' ' || c == '\t' || c == '<' || c == '>'))
         {
             break;
@@ -58,6 +64,7 @@ char *getFilename(const char *line, size_t *pos)
 
 
 // appends redirection type and file name to list
+// returns -1 if the list is already full (MAX_REDIRECTIONS)
 int appendRedirs(RedirList *list, RedirType type, char *filename)
 {
     if (list->count >= MAX_REDIRECTIONS)
@@ -73,7 +80,8 @@ int appendRedirs(RedirList *list, RedirType type, char *filename)
     return 0;
 }
 
-//frees everything inside the redirList
+// frees everything inside the redirList
+// the list itself is a local variable, only the filenames were malloc'd
 void freeRedirs(RedirList *list)
 {
     for (int i = 0; i < list->count; i++)
@@ -140,7 +148,9 @@ char *parseRedirections(const char *line, RedirList *list)
             RedirType type;
             
 
-            //need to deal with this case individually for error redirection 
+            //need to deal with this case individually for error redirection
+            // a 2 is only special when it is followed by >, otherwise it's just
+            // a normal character (like in file2.txt)
             if (line[i] == '2')
             {
                 if (i + 1 < len && line[i] == '2' && line[i+1] == '>')
@@ -173,14 +183,14 @@ char *parseRedirections(const char *line, RedirList *list)
                 }
     
             }
-
+            // figure out which operator this is and skip past it
             if (line[i] == '<')
             {
                 type = IN;
                 i++;
             }
 
-
+            // >> has to be checked before > or we'd read it as two > operators
             else if (i + 1 < len && line[i+1] == '>')
             {
                 type = APPEND;
@@ -192,7 +202,8 @@ char *parseRedirections(const char *line, RedirList *list)
                 type = OUT;
                 i++;
             }
-
+            
+            // read the filename that comes after the operator
             char *name = getFilename(line, &i);
             if (name == NULL)
             {
@@ -224,6 +235,9 @@ char *parseRedirections(const char *line, RedirList *list)
 
 
 // checks which redirection operation is used and applies dup2() accordingly
+// this only runs in the child process, so the shell's own stdin/stdout are
+// never changed. redirections are applied left to right, so if there are two
+// > the last one wins 
 int applyRedirs(const RedirList *list)
 {
     for (int k = 0; k < list->count; k++)
@@ -276,6 +290,9 @@ int applyRedirs(const RedirList *list)
 
 
 // actual execution of the command with redirections happens here
+// pulls the redirections out of the line then parses the rest into args
+// -> fork -> child applies the redirections and runs the command
+// parent waits and returns the exit status
 int executeRedirections(const char *line)
 {
     RedirList list = {0};
@@ -296,6 +313,7 @@ int executeRedirections(const char *line)
         return 1;
     }
 
+    // flush before fork so anything still in the stdout buffer
     fflush(stdout);
     
     int result = 1;

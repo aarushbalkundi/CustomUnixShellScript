@@ -1,7 +1,14 @@
 #include "../include/shell.h"
 #include <glob.h>
 
+// handles the operators that join commands together:
+//   |   pipe: stdout of the left command goes into stdin of the right one
+//   &&  run the next command only if the last one succeeded (exit status 0)
+//   ||  run the next command only if the last one failed (exit status != 0)
+//   ;   run the next command no matter what
 
+
+// turns the raw status from waitpid() into normal exit code
 int decodeStatus(int status)
 {
     if (WIFEXITED(status))   
@@ -17,6 +24,8 @@ int decodeStatus(int status)
 
 
 //helper function to execute a command
+// runs one command from the pipeline (one piece between operators) and
+// returns its exit status. a piece can still have redirection in it
 int execute(char *line)
 {
     if (checkRedirection(line))
@@ -38,6 +47,8 @@ int execute(char *line)
     }
     else
     {
+        // executeInternal returns -1 when it fails (like cd to a bad folder),
+        // turn that into a normal exit status so && and || work with built-ins too
         int rc = executeInternal(args[0], args);
         
         if (rc == -1)
@@ -52,6 +63,8 @@ int execute(char *line)
 
 //gets length of piping operator length
 //this is a helper function used in getCommand
+// returns 2 for && and ||, 1 for | and ;, and 0 if line doesn't start with an operator
+// the two character ones are checked first so || isn't read as two pipes
 int operatorLen(const char *line)
 {
     if ((line[0] == '&' && line[1] == '&') || (line[0] == '|' && line[1] == '|'))
@@ -62,6 +75,9 @@ int operatorLen(const char *line)
 }
 
 //reads command which appears immediately after a pipe operator within the line
+// copies everything up to the next operator that is outside quotes.
+// the quotes are kept in the copy, parseLine removes them later.
+// returns NULL if there is no command (like "ls |" or "ls | | wc")
 char *getCommandAfterPipe(const char *line, size_t *pos)
 {
     size_t i = *pos;
@@ -134,6 +150,7 @@ bool checkPiping(const char *line)
 
 
 // appends pipe type and command after pipe to list
+// returns -1 if the list is already full (MAX_PIPES)
 int appendPipe(PipeLine *list, PipeOperator type, char *command)
 {
     if (list->count >= MAX_PIPES)
@@ -240,8 +257,6 @@ char *parsePipe(const char *line, PipeLine *list)
     clean[n] = '\0';
     return clean;
 }
-
-
 
 void executePipe(const char *line)
 {

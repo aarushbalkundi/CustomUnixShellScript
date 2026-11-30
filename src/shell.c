@@ -2,6 +2,8 @@
 #include "../include/shell.h"
 #include <glob.h>
 
+// core phase 1 functions: prompt, reading input, splitting a line into
+// arguments, glob expansion, and running built-in and external commands
 
 //made this print current working directory instead of just myshell-->
 void printPrompt()
@@ -33,6 +35,8 @@ bool hasOpenQuote(const char *line)
     return quote != 0;
 }
 
+// reads one command from stdin and returns it as a malloc'd string
+// (the caller has to free it). returns NULL on EOF.
 char *readLine()
 {
     size_t size = CHAR_LIMIT;
@@ -76,6 +80,7 @@ char *readLine()
     return line;
 }
 
+// both the array and each string are malloc'd, free them with freeArgs()
 char **parseLine(char *line)
 {
     if (line == NULL)
@@ -166,7 +171,7 @@ char **parseLine(char *line)
     return args;
 }
 
-
+// returns 1 if the command is one the shell handles itself, 0 if not
 int checkBuiltIn(const char *command)
 {
     const char *builtins[] = {"exit", "cd", "pwd", "history", NULL};
@@ -207,7 +212,7 @@ void unmaskGlob(char **args)
 }
 
 
-
+// returns 1 if any argument (not the command itself) has an unquoted *, ? or [
 int checkGlob(char **args)
 {
     if(args == NULL){
@@ -261,7 +266,8 @@ char **expandGlob(char **args)
 
 
     size_t index = 0;
-
+    // fill in the new array
+    // resultArgs[index] is set to NULL after every add so freeArgs() works
     for(int i = 0; args[i] != NULL; i++){
         if (i > 0 && (strchr(args[i], '*') != NULL || strchr(args[i], '?') != NULL || strchr(args[i], '[') != NULL)){
             glob_t globBuff = {0};
@@ -273,6 +279,7 @@ char **expandGlob(char **args)
                 return NULL;
             }
 
+            // copy each matched filename (gl_pathv) into our own array
             for(size_t j = 0; j < globBuff.gl_pathc; j++){
                 resultArgs[index] = malloc(strlen(globBuff.gl_pathv[j]) + 1);
                 if(resultArgs[index] == NULL){
@@ -308,6 +315,8 @@ char **expandGlob(char **args)
 
 }
 
+// runs a program that is not a built-in (ls, echo, grep)
+// returns the command's exit status (0 = success), which the && and || 
 int executeExternal(char **args)
 {
 
@@ -397,7 +406,8 @@ int executeExternal(char **args)
     }
 }
 
-
+// runs the built-in commands inside the shell process (no fork)
+// returns -1 if cd fails, otherwise 1
 int executeInternal(char *command, char **args){
     if (strcmp(command, "exit") == 0)
     {

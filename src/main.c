@@ -15,6 +15,7 @@ int main()
 
         line = readLine();
 
+        // readLine returns NULL on EOF, so we stop
         if(line == NULL)
         {
             break;
@@ -45,7 +46,8 @@ int main()
 
         // -----------------phase 2----------------------------------------------
         
-
+        // no pipes or redirection, so split the line into an argv style array
+        // args[0] is the command and the array ends with NULL
         args = parseLine(line);
 
         
