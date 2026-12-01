@@ -1,11 +1,11 @@
 # CustomUnixShellScript
 Works exactly like bash
 Instructions for compilation and execution:
-Navigate to the CustomUnixShellScript directory (main directory of the project).
-To build and compile, run "make all"
-To execute, run "make run"
-To clean up remnant obj files, run "make clean"
-For help, run "make help"
+- Navigate to the CustomUnixShellScript directory (main directory of the project).
+- To build and compile, run "make all"
+- To execute, run "make run"
+- To clean up remnant obj files, run "make clean"
+- For help, run "make help"
 
 
 # Phase - 1 : Internal, external function execution and Globbing expansion:
