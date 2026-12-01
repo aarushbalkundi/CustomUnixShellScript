@@ -1,4 +1,3 @@
-//including everything for now, will need to recheck these after completing project
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -14,7 +13,6 @@
 
 #define ARG_LIMIT 20
 
-//if a user needs to use more than 10 redirections in a single command, they need to seek god
 #define MAX_REDIRECTIONS 10 
 #define MAX_PIPES 50
 
@@ -46,8 +44,8 @@ typedef enum {
     PIPE_OR,       // || (conditional execution - failure)
     PIPE_SEQ       // ; (sequential execution)
 } PipeOperator;
-//array of pipe operators and commands
 
+//array of pipe operators and commands
 typedef struct {
     PipeOperator type;
     char *command;

@@ -12,7 +12,6 @@ void printPrompt()
     getcwd(cwd, sizeof(cwd));
     printf("%s", cwd);
     printf("-->");
-    // printf("myshell--> ");
     fflush(stdout);
 }
 

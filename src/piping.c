@@ -138,9 +138,6 @@ bool checkPiping(const char *line)
 
         if ((line[i] == '|' || line[i] == ';' || (line[i] == '&' && line[i+1] == '&' ) ) && !insideDoubleQuote && !insideSingleQuote)
         {
-            // i++;
-            // char *command = getCommandAfterPipe(line, &i);
-            // printf("Command after pipe = %s\n", command);
             return true;
         }
     }
@@ -301,8 +298,7 @@ void executePipe(const char *line)
         bool inPipe = (ops[k] == PIPE_BASIC);
         bool piped  = (k + 1 < total && ops[k + 1] == PIPE_BASIC);
 
-        // NEW: a command not joined to the previous one by '|' starts a new group,
-        // so this is where && / || / ; decide whether it runs
+
         if (!inPipe)
         {
             if (ops[k] == PIPE_AND)
