@@ -1,6 +1,13 @@
+# Authors:
+- Aarush Balkundi
+- Varun Chandan Rao Ramshetti
+- Richard Appia
+
 # CustomUnixShellScript
 Works exactly like bash
-Instructions for compilation and execution:
+
+
+# Instructions for compilation and execution:
 - Navigate to the CustomUnixShellScript directory (main directory of the project).
 - To build and compile, run "make all"
 - To execute, run "make run"
