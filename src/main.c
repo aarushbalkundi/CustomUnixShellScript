@@ -10,7 +10,9 @@ int main()
 
     while (true)
     {
-        printPrompt();
+        if (isatty(STDIN_FILENO)) {
+            printPrompt();
+        }
 
 
         line = readLine();
