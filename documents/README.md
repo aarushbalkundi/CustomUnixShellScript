@@ -16,7 +16,7 @@ Works exactly like bash
 
 
 # Phase - 1 : Internal, external function execution and Globbing expansion:
-Covered mainly in shell.c 
+Covered mainly in shell.c. 
 Relevant functions used:
 - readLine() :  reads input buffer, strips the tailing \n character and returns clean line
 - parseLine() : takes clean line as input, and returns character array where arr[0] is the command and subsequent elements are arguments used for the command
@@ -30,7 +30,7 @@ Relevant functions used:
 
 
 # Phase - 2 : Input / Output Redirection:
-Responsible for handling input or output redirections (for eg: echo "Hello" > file.txt)
+Responsible for handling input or output redirections (for eg: echo "Hello" > file.txt). 
 Covered mainly in redirection.c
 Maintains a list of redirection operators(>, >>, <, 2>) and corresponding filenames declared in the header file.
 Relevant functions used:
@@ -41,7 +41,7 @@ Relevant functions used:
 
 
 # Phase -3 Piping:
-Responsible for handling pipes (for eg: ls -a | wc)
+Responsible for handling pipes (for eg: ls -a | wc). 
 Covered mainly in piping.c
 Maintains a list of pipe operators(|, ||, &&, ;) and corresponding commands declared in the header file.
 Relevant functions used:
