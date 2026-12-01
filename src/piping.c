@@ -255,6 +255,8 @@ char *parsePipe(const char *line, PipeLine *list)
     return clean;
 }
 
+
+
 void executePipe(const char *line)
 {
     PipeLine list = {0};
@@ -397,9 +399,14 @@ void executePipe(const char *line)
 
 
     if (prevRead != -1)
+    {
         close(prevRead);
+    }
+
     for (int i = 0; i < numPids; i++)
+    {
         waitpid(pids[i], NULL, 0);
+    }
 
     free(first);
     freePipe(&list);

@@ -10,8 +10,8 @@ void printPrompt()
 {
     char cwd[1024];
     getcwd(cwd, sizeof(cwd));
-    printf("%s", cwd);
-    printf("-->");
+    printf("\033[32m%s", cwd);
+    printf("-->\033[0m");
     fflush(stdout);
 }
 
@@ -173,7 +173,7 @@ char **parseLine(char *line)
 // returns 1 if the command is one the shell handles itself, 0 if not
 int checkBuiltIn(const char *command)
 {
-    const char *builtins[] = {"exit", "cd", "pwd", "history", NULL};
+    const char *builtins[] = {"exit", "cd", "pwd", NULL};
 
     for (int i = 0; i<4; i++)
     {
